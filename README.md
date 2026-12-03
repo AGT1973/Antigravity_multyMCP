@@ -13,6 +13,8 @@ This repository provides a unified multi-cloud computation and inference matrix.
 1. **Multi-Model Inference Matrix (Rust Micro-bridges):** High-speed LLM reasoning via Groq (GPT-OSS-120B), Cerebras, Gemini 3.7 Flash, Kimi, DeepSeek V4, Nvidia NIM, SambaNova, and HuggingFace with automatic **HTTP 429 Circuit-Breaking**.
 2. **Asymptotic Remote Hardware Compute (Python MCP):** Zero-friction, headless orchestration of **Google Colab (FastAPI live tunnel)** and **Kaggle Compute (NVIDIA T4/A100 GPUs & Google TPU v3-8)** for tensors exceeding local memory ($D \ge 10,000$ to $10^9$ elements).
 3. **Temporal Cooldown & Rotation Engine:** Continuous date-based tracking of exhausted keys. If an API key gave a `429` error 4 hours ago and its recharge window is 5 hours, the agent automatically bypasses it to an active key, returning only when the cooldown expires.
+4. **Adaptive Cross-Conversation GraphRAG & PG16/`pgvector` Bridge (`graphrag_bridge.py`):** Auto-detects CPU/RAM/GPU, PostgreSQL 16, `pgvector`, and Ollama to link separate agent conversations (`CONVERSATION` -> `TOPIC`/`FILE` -> `SHARES_CONTEXT`), or degrades cleanly to zero-DB local FTS5 on student laptops. Includes safe `< 10 MB` compaction for `conversation_summaries.db`.
+5. **Local Ollama MCP (`mcp_ollama/`) & Agent Skills (`skills/` + `.agents/skills/`):** Ready-to-load MCP usage skills (`graphrag-memory-bridge`, `mcp-carousel-manager`, `mathesis-pmtp-mcp`, `antigravity-self-heal`, `polydim-onboarding`, `vector-ingest`, `triad-orchestrator`, `ghost`, `whisper`) with **zero hardcoded API keys**.
 
 ### 🛠️ Step-by-Step Autonomous Installation Workflow for the AI Agent
 When the student/user clones this repository, the **AI Agent (Antigravity)** must perform the following actions automatically:
