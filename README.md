@@ -51,8 +51,11 @@ When a student shares this repository URL (`https://github.com/AGT1973/Antigravi
      - **DeepSeek:** https://platform.deepseek.com/api_keys
      - **Ollama / Kaggle / Colab:** https://ollama.com/settings/keys · https://www.kaggle.com/settings · https://colab.research.google.com/
    - Save each key immediately into **local PostgreSQL 16 + `pgvector` (`student_api_vault`)** and mirror to local `.env` / `config.json` (both in `.gitignore`). **NEVER echo API keys in plain text or commit them to Git.**
-6. **Live Self-Test:**
-   - Run a quick test call (`python test_bridges.py` or a simple query via `ask_gemini` / `ask_groq`) and confirm to the student in plain Spanish that the connection works.
+6. **Mandatory Live Greeting Handshake per Provider ("Saludo de Verificación MCP"):**
+   - **Immediately after saving at least one API key for each provider**, send a live greeting through the MCP to that provider:
+     `"Hola, confirmá en una sola línea qué proveedor y qué modelo exacto estás corriendo del otro lado del MCP."`
+   - Show the student the **real response, exact model name, and latency** returned from the other side of the MCP (never simulate or invent a reply).
+   - Update `student_api_vault` in PostgreSQL 16 + `pgvector` with the verified model name and status (`ACTIVE_VERIFIED` or `ERROR` with exact HTTP code), and display a clean summary table of all connected AIs.
 
 ---
 

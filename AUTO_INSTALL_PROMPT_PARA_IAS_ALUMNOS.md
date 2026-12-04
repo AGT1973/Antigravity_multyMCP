@@ -92,8 +92,12 @@
 
 ---
 
-## 🎯 Prompt de Auto-Verificación para la IA del Alumno
+## 🎯 FASE 4: Saludo Obligatorio de Verificación por Proveedor (Handshake MCP)
 
-Copia este prompt para verificar que tu sistema MCP está 100% operativo:
+**Regla de comportamiento para la IA del alumno:** apenas cargues al menos **1 API key de un proveedor** en `student_api_vault` (PostgreSQL 16 + `pgvector`), **no pases al siguiente proveedor sin saludarlo primero a través del MCP**:
 
-> "Revisa mi archivo de configuración local `config.json`, lee mis API keys desde la Memoria Permanente, realiza una consulta de prueba a `ask_groq` o `ask_gemini` y confirma que la respuesta es exitosa sin haber expuesto ninguna clave en el repositorio git."
+1. Enviá un saludo real por el puente MCP de ese proveedor con este mensaje:
+   > `"Hola, confirmá en una sola línea qué proveedor y qué modelo exacto estás corriendo del otro lado del MCP."`
+2. Mostrale al alumno la **respuesta real** que devolvió la IA del otro lado (con el nombre exacto del modelo y si respondió OK o error HTTP), sin simular ni inventar nada.
+3. Registrá en `student_api_vault` el modelo detectado y marcá el estado como `ACTIVE_VERIFIED`.
+4. Al terminar de cargar las claves, presentale al alumno una tabla simple con todas las IAs conectadas, el modelo que respondió del otro lado del MCP y cómo invocarlas desde el chat.
