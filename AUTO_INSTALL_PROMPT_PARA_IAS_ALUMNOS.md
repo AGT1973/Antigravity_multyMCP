@@ -49,8 +49,11 @@
      - Linux/macOS: `apt install postgresql-16 postgresql-16-pgvector` / `brew install postgresql@16 pgvector`.
    - Creá la base local `polydim_active_db` (solo accesible en `127.0.0.1`), activá `CREATE EXTENSION IF NOT EXISTS vector;` y creá la tabla segura `student_api_vault(id SERIAL PRIMARY KEY, provider TEXT, account_label TEXT, api_key TEXT, status TEXT DEFAULT 'ACTIVE', updated_at TIMESTAMPTZ DEFAULT NOW())`.
 
-2. **Guía Paso a Paso al Alumno (Un Proveedor por Vez):**
-   - Mostrale al alumno **de a una página por vez** (o abriendo `ENTREGABLE_ALUMNOS/mcp_hub_offer.bat`) dónde entrar y qué botón tocar para generar cada API key gratuita:
+2. **Guía Paso a Paso Dentro del Browser Integrado de Antigravity (Un Proveedor por Vez):**
+   - **Activá cada página directamente dentro del browser integrado de Antigravity**, de a un proveedor por vez, para que el alumno no tenga que copiar links ni salir de la app:
+     1. Abrí la página del proveedor en el navegador interno de la IA.
+     2. Dejá que el alumno inicie sesión con su cuenta de Gmail y genere la clave (nunca intentes saltear logins ni CAPTCHAs).
+     3. Apenas te entregue la API key, guardala en PostgreSQL 16 + `pgvector` (`student_api_vault`), hacé el **saludo MCP de Fase 4** para mostrarle qué modelo respondió del otro lado, y recién ahí abrí el siguiente proveedor en el browser:
      - **Google Gemini (Gratuita):** https://aistudio.google.com/app/apikey
      - **Groq (Gratuita):** https://console.groq.com/keys
      - **Cerebras (Gratuita):** https://cloud.cerebras.ai/
@@ -63,6 +66,7 @@
      - **Moonshot Kimi (Global):** https://platform.kimi.ai/console/api-keys
      - **DeepSeek:** https://platform.deepseek.com/api_keys
      - **Ollama / Kaggle / Colab (GPU gratis):** https://ollama.com/settings/keys · https://www.kaggle.com/settings · https://colab.research.google.com/
+   - *(Opcional: si el alumno prefiere abrirlas todas juntas en su navegador externo, puede usar `ENTREGABLE_ALUMNOS/mcp_hub_offer.bat`.)*
 
 3. **Almacenamiento Seguro en `pgvector` Fuera de Git:**
    - **REGLA DE SEGURIDAD ABSOLUTA:** NUNCA escribas llaves de API en repositorios git públicos ni las repitas en texto plano en el chat.

@@ -35,9 +35,13 @@ When a student shares this repository URL (`https://github.com/AGT1973/Antigravi
      - Windows: `winget install -e --id PostgreSQL.PostgreSQL.16` + `pgvector` extension (or Docker `pgvector/pgvector:pg16` if Docker is present).
      - Linux/macOS: `apt install postgresql-16 postgresql-16-pgvector` / `brew install postgresql@16 pgvector`.
    - Create local database `polydim_active_db` with `CREATE EXTENSION IF NOT EXISTS vector;` and table `student_api_vault(id SERIAL PRIMARY KEY, provider TEXT, account_label TEXT, api_key TEXT, status TEXT DEFAULT 'ACTIVE', updated_at TIMESTAMPTZ DEFAULT NOW())` accessible only on `127.0.0.1`.
-5. **Act as a Friendly Spanish Tutor (Explain + Guide API Keys Step by Step):**
+5. **Act as a Friendly Spanish Tutor (Open Each Provider Directly in Antigravity's Built-In Browser):**
    - Explain to the student in **plain Spanish** (zero jargon) what this MCP does: it lets their Antigravity connect to multiple free AIs with automatic rotation when one runs out of free quota.
-   - Guide the student **one provider at a time** (or launch `ENTREGABLE_ALUMNOS/mcp_hub_offer.bat`), showing the exact link and button to click, and waiting for them to paste each key in chat:
+   - **Open each provider's API-key page directly inside Antigravity's built-in browser, ONE provider at a time** (do NOT force the student to copy URLs or run `.bat` files manually unless they prefer their external browser):
+     1. Open the provider URL in Antigravity's browser pane so the student sees it immediately.
+     2. Pause while the student signs in with their Gmail and clicks "Create API Key" (never bypass logins or CAPTCHAs).
+     3. Receive the key from the student, save it immediately into **local PostgreSQL 16 + `pgvector` (`student_api_vault`)** and mirror to local `.env` / `config.json` (both in `.gitignore`). **NEVER echo API keys in plain text or commit them to Git.**
+     4. Run the live MCP greeting handshake (Step 6) to show which model responded, then open the next provider in the built-in browser:
      - **Google Gemini (Free):** https://aistudio.google.com/app/apikey
      - **Groq (Free):** https://console.groq.com/keys
      - **Cerebras (Free):** https://cloud.cerebras.ai/
@@ -50,7 +54,6 @@ When a student shares this repository URL (`https://github.com/AGT1973/Antigravi
      - **Kimi / Moonshot:** https://platform.kimi.ai/console/api-keys
      - **DeepSeek:** https://platform.deepseek.com/api_keys
      - **Ollama / Kaggle / Colab:** https://ollama.com/settings/keys · https://www.kaggle.com/settings · https://colab.research.google.com/
-   - Save each key immediately into **local PostgreSQL 16 + `pgvector` (`student_api_vault`)** and mirror to local `.env` / `config.json` (both in `.gitignore`). **NEVER echo API keys in plain text or commit them to Git.**
 6. **Mandatory Live Greeting Handshake per Provider ("Saludo de Verificación MCP"):**
    - **Immediately after saving at least one API key for each provider**, send a live greeting through the MCP to that provider:
      `"Hola, confirmá en una sola línea qué proveedor y qué modelo exacto estás corriendo del otro lado del MCP."`
