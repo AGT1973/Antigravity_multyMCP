@@ -29,15 +29,29 @@ When a student shares this repository URL (`https://github.com/AGT1973/Antigravi
 3. **Register MCP & Skills in Antigravity Automatically:**
    - Register the MCP server entry in `~/.gemini/config/mcp_config.json` under `"mcpServers"` (using the student's real local path, never hardcoded drive letters).
    - Copy the ready-to-use skills from `./skills/` into `~/.gemini/config/skills/` (or `.agents/skills/`).
-4. **Act as a Friendly Spanish Tutor (Explain + Guide API Keys Step by Step):**
-   - Explain to the student in **plain Spanish** (zero jargon) what this MCP does: it lets their Antigravity connect to multiple free AIs (Groq, Google Gemini, Cerebras, NVIDIA NIM, OpenRouter, local Ollama) with automatic rotation when one runs out of free quota.
-   - Guide the student **one website at a time** to obtain free API keys (give the exact link, tell them which button to click, and wait for them to paste the key in chat):
+4. **Ensure Local PostgreSQL 16 + `pgvector` (Secure Vault — Install if Missing):**
+   - Check if PostgreSQL 16 (`psql --version`) and the `pgvector` extension are installed locally.
+   - **If NOT installed:** install them automatically (with user confirmation):
+     - Windows: `winget install -e --id PostgreSQL.PostgreSQL.16` + `pgvector` extension (or Docker `pgvector/pgvector:pg16` if Docker is present).
+     - Linux/macOS: `apt install postgresql-16 postgresql-16-pgvector` / `brew install postgresql@16 pgvector`.
+   - Create local database `polydim_active_db` with `CREATE EXTENSION IF NOT EXISTS vector;` and table `student_api_vault(id SERIAL PRIMARY KEY, provider TEXT, account_label TEXT, api_key TEXT, status TEXT DEFAULT 'ACTIVE', updated_at TIMESTAMPTZ DEFAULT NOW())` accessible only on `127.0.0.1`.
+5. **Act as a Friendly Spanish Tutor (Explain + Guide API Keys Step by Step):**
+   - Explain to the student in **plain Spanish** (zero jargon) what this MCP does: it lets their Antigravity connect to multiple free AIs with automatic rotation when one runs out of free quota.
+   - Guide the student **one provider at a time** (or launch `ENTREGABLE_ALUMNOS/mcp_hub_offer.bat`), showing the exact link and button to click, and waiting for them to paste each key in chat:
      - **Google Gemini (Free):** https://aistudio.google.com/app/apikey
      - **Groq (Free):** https://console.groq.com/keys
      - **Cerebras (Free):** https://cloud.cerebras.ai/
-     - **NVIDIA NIM (Free):** https://build.nvidia.com/
-   - Save each key safely **outside Git** (in local `.env` / `config.json` — both listed in `.gitignore` — and `~/.gemini/config/PERMANENT_MEMORY.md`). **NEVER echo API keys in plain text or commit them.**
-5. **Live Self-Test:**
+     - **SambaNova (Free):** https://cloud.sambanova.ai/apis
+     - **NVIDIA NIM (Free):** https://build.nvidia.com/settings/api-keys
+     - **OpenRouter (Free tier):** https://openrouter.ai/keys
+     - **Hugging Face (Free):** https://huggingface.co/settings/tokens
+     - **Mistral AI (Free tier):** https://console.mistral.ai/api-keys/
+     - **GitHub Models (Free):** https://github.com/marketplace/models
+     - **Kimi / Moonshot:** https://platform.kimi.ai/console/api-keys
+     - **DeepSeek:** https://platform.deepseek.com/api_keys
+     - **Ollama / Kaggle / Colab:** https://ollama.com/settings/keys · https://www.kaggle.com/settings · https://colab.research.google.com/
+   - Save each key immediately into **local PostgreSQL 16 + `pgvector` (`student_api_vault`)** and mirror to local `.env` / `config.json` (both in `.gitignore`). **NEVER echo API keys in plain text or commit them to Git.**
+6. **Live Self-Test:**
    - Run a quick test call (`python test_bridges.py` or a simple query via `ask_gemini` / `ask_groq`) and confirm to the student in plain Spanish that the connection works.
 
 ---

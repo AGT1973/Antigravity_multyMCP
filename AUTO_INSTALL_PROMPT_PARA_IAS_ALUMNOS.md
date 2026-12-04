@@ -40,36 +40,34 @@
 
 ---
 
-## 🔒 FASE 2: Carga Segura de API Keys en Memoria Permanente (Anti-Leak)
+## 🔒 FASE 2: Bóveda Segura en PostgreSQL 16 + `pgvector` y Carga Guiada de API Keys (Anti-Leak)
 
-1. **Solicitud de Claves al Alumno:**
-   - Pregunta amablemente al alumno cuáles API keys gratuitas posee o desea activar:
-     - **Groq** (Gratuita): [https://console.groq.com/keys](https://console.groq.com/keys)
-     - **Google Gemini** (Gratuita): [https://aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
-     - **Cerebras** (Gratuita): [https://cloud.cerebras.ai/](https://cloud.cerebras.ai/)
-     - **NVIDIA NIM** (Gratuita): [https://build.nvidia.com/](https://build.nvidia.com/)
-     - **Moonshot Kimi**: [https://platform.kimi.ai/](https://platform.kimi.ai/)
-     - **OpenRouter** (Opcional): [https://openrouter.ai/keys](https://openrouter.ai/keys)
+1. **Verificación e Instalación Automática de PostgreSQL 16 + `pgvector`:**
+   - Comprobá si la PC del alumno ya tiene PostgreSQL 16 (`psql --version`) y la extensión `pgvector`.
+   - **Si NO los tiene instalados:** instalalos automáticamente pidiendo permiso en español sencillo:
+     - Windows: `winget install -e --id PostgreSQL.PostgreSQL.16` + extensión `pgvector` (o imagen Docker `pgvector/pgvector:pg16` si tiene Docker).
+     - Linux/macOS: `apt install postgresql-16 postgresql-16-pgvector` / `brew install postgresql@16 pgvector`.
+   - Creá la base local `polydim_active_db` (solo accesible en `127.0.0.1`), activá `CREATE EXTENSION IF NOT EXISTS vector;` y creá la tabla segura `student_api_vault(id SERIAL PRIMARY KEY, provider TEXT, account_label TEXT, api_key TEXT, status TEXT DEFAULT 'ACTIVE', updated_at TIMESTAMPTZ DEFAULT NOW())`.
 
-2. **Almacenamiento en Bóveda Permanente Fuera de Git:**
-   - **REGLA DE SEGURIDAD ABSOLUTA:** NUNCA escribas llaves de API en repositorios git públicos o archivos commiteables.
-   - Guarda las claves en la **Bóveda de Memoria Permanente del Alumno** (Ubicación: `~/.gemini/config/PERMANENT_MEMORY.md` o `%USERPROFILE%\.gemini\config\PERMANENT_MEMORY.md`).
+2. **Guía Paso a Paso al Alumno (Un Proveedor por Vez):**
+   - Mostrale al alumno **de a una página por vez** (o abriendo `ENTREGABLE_ALUMNOS/mcp_hub_offer.bat`) dónde entrar y qué botón tocar para generar cada API key gratuita:
+     - **Google Gemini (Gratuita):** https://aistudio.google.com/app/apikey
+     - **Groq (Gratuita):** https://console.groq.com/keys
+     - **Cerebras (Gratuita):** https://cloud.cerebras.ai/
+     - **SambaNova (Gratuita):** https://cloud.sambanova.ai/apis
+     - **NVIDIA NIM (Gratuita):** https://build.nvidia.com/settings/api-keys
+     - **OpenRouter (Tier gratuito):** https://openrouter.ai/keys
+     - **Hugging Face (Gratuita):** https://huggingface.co/settings/tokens
+     - **Mistral AI (Tier gratuito):** https://console.mistral.ai/api-keys/
+     - **GitHub Models (Gratuita):** https://github.com/marketplace/models
+     - **Moonshot Kimi (Global):** https://platform.kimi.ai/console/api-keys
+     - **DeepSeek:** https://platform.deepseek.com/api_keys
+     - **Ollama / Kaggle / Colab (GPU gratis):** https://ollama.com/settings/keys · https://www.kaggle.com/settings · https://colab.research.google.com/
 
-   *Ejemplo de estructura en `PERMANENT_MEMORY.md`:*
-   ```markdown
-   ## 🔑 Bóveda de API Keys del Alumno
-
-   | Servicio | Key | Estado |
-   |----------|-----|--------|
-   | Groq | gsk_... | Activa |
-   | Gemini AI Studio | AIzaSy... | Activa |
-   | Cerebras | csk-... | Activa |
-   | NVIDIA NIM | nvapi-... | Activa |
-   ```
-
-3. **Generación del Archivo de Configuración Local (`config.json`):**
-   - Copia `config_template.json` a `config.json` e inyecta las llaves leídas de la Memoria Permanente.
-   - Comprueba que `config.json` y `student_config.json` estén incluidos en `.gitignore`.
+3. **Almacenamiento Seguro en `pgvector` Fuera de Git:**
+   - **REGLA DE SEGURIDAD ABSOLUTA:** NUNCA escribas llaves de API en repositorios git públicos ni las repitas en texto plano en el chat.
+   - A medida que el alumno pega cada clave, guardala inmediatamente en PostgreSQL 16 + `pgvector` (`student_api_vault`) y sincronizá el archivo local `config.json` / `.env` (ambos bloqueados en `.gitignore`).
+   - Comprobá que `config.json`, `.env` y `student_config.json` estén en `.gitignore`.
 
 ---
 
