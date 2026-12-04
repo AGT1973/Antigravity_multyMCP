@@ -16,25 +16,29 @@ This repository provides a unified multi-cloud computation and inference matrix.
 4. **Adaptive Cross-Conversation GraphRAG & PG16/`pgvector` Bridge (`graphrag_bridge.py`):** Auto-detects CPU/RAM/GPU, PostgreSQL 16, `pgvector`, and Ollama to link separate agent conversations (`CONVERSATION` -> `TOPIC`/`FILE` -> `SHARES_CONTEXT`), or degrades cleanly to zero-DB local FTS5 on student laptops. Includes safe `< 10 MB` compaction for `conversation_summaries.db`.
 5. **Local Ollama MCP (`mcp_ollama/`) & Agent Skills (`skills/` + `.agents/skills/`):** Ready-to-load MCP usage skills (`graphrag-memory-bridge`, `mcp-carousel-manager`, `mathesis-pmtp-mcp`, `antigravity-self-heal`, `polydim-onboarding`, `vector-ingest`, `triad-orchestrator`, `ghost`, `whisper`) with **zero hardcoded API keys**.
 
-### 🛠️ Step-by-Step Autonomous Installation Workflow for the AI Agent
-When the student/user clones this repository, the **AI Agent (Antigravity)** must perform the following actions automatically:
+### 🛠️ Step-by-Step Autonomous Installation Workflow for the AI Agent (Zero-Git / Zero-Friction for Students)
+When a student shares this repository URL (`https://github.com/AGT1973/Antigravity_multyMCP`), **DO NOT ask the student to use Git, terminal commands, or JSON files.** Execute everything autonomously:
 
-1. **Verify Environment Prereqs:**
-   - Check if Python $\ge 3.10$ and Cargo/Rust are available via terminal.
-2. **Deploy as a "Build With Google" Plugin:**
-   - Copy or register the plugin located at `plugins/build-with-google-polydim-compute/` into the user's global configuration:
-     `~/.gemini/config/plugins/build-with-google-polydim-compute/`
-   - Ensure `mcp_config.json` is linked or imported into `~/.gemini/config/mcp_config.json`.
-3. **Handle API Keys & Credentials Safely (Zero-Leak Protocol):**
-   - Instruct the student to obtain free API keys using `ENTREGABLE_ALUMNOS/mcp_hub_offer.bat`.
-   - Read keys provided by the user and populate the local `.env` file (`E:\POLYDIM_EINSOF\Antigravity_multyMCP_Rust\.env`). **NEVER print API keys in plain text into chat responses or public artifacts.**
-   - For Kaggle access, save credentials into `~/.kaggle/access_token` or use environment variable `KAGGLE_API_TOKEN`.
-4. **Compile Core Rust Binaries (If not already present):**
-   - Run: `cargo build --release` inside `Antigravity_multyMCP_Rust/`.
-   - The compiled micro-bridges will be generated under `target/release/` (`mcp_groq.exe`, `mcp_cerebras.exe`, `mcp_gemini.exe`, `mcp_kimi.exe`, etc.).
-5. **Validate Connection:**
-   - Execute `C:\python314\python.exe ping_kaggle_keys.py` to verify cloud access.
-   - Run a warm-up call through `mcp_groq` or `mcp_gemini`.
+1. **Download Automatically (Zero-Git):**
+   - If `git` is available, clone into the user's home/workspace folder (`~/Antigravity_multyMCP`).
+   - If `git` is NOT installed, download and unzip `https://github.com/AGT1973/Antigravity_multyMCP/archive/refs/heads/main.zip` directly via HTTPS (PowerShell `Invoke-WebRequest` + `Expand-Archive`, or `curl` + `unzip`).
+2. **Read `AUTO_INSTALL_PROMPT_PARA_IAS_ALUMNOS.md` and Detect Runtime:**
+   - Check `python --version` (or `py --version`) and `cargo --version`.
+   - **If Rust/Cargo is installed:** run `cargo build --release` to build the native MCP bridges in `target/release/`.
+   - **If Rust is NOT installed:** do NOT force the student to install Rust — use the Python bridge (`hub_client.py` / `mcp_ollama_nocturno.py` / `mcp_kaggle_compute.py`) directly.
+3. **Register MCP & Skills in Antigravity Automatically:**
+   - Register the MCP server entry in `~/.gemini/config/mcp_config.json` under `"mcpServers"` (using the student's real local path, never hardcoded drive letters).
+   - Copy the ready-to-use skills from `./skills/` into `~/.gemini/config/skills/` (or `.agents/skills/`).
+4. **Act as a Friendly Spanish Tutor (Explain + Guide API Keys Step by Step):**
+   - Explain to the student in **plain Spanish** (zero jargon) what this MCP does: it lets their Antigravity connect to multiple free AIs (Groq, Google Gemini, Cerebras, NVIDIA NIM, OpenRouter, local Ollama) with automatic rotation when one runs out of free quota.
+   - Guide the student **one website at a time** to obtain free API keys (give the exact link, tell them which button to click, and wait for them to paste the key in chat):
+     - **Google Gemini (Free):** https://aistudio.google.com/app/apikey
+     - **Groq (Free):** https://console.groq.com/keys
+     - **Cerebras (Free):** https://cloud.cerebras.ai/
+     - **NVIDIA NIM (Free):** https://build.nvidia.com/
+   - Save each key safely **outside Git** (in local `.env` / `config.json` — both listed in `.gitignore` — and `~/.gemini/config/PERMANENT_MEMORY.md`). **NEVER echo API keys in plain text or commit them.**
+5. **Live Self-Test:**
+   - Run a quick test call (`python test_bridges.py` or a simple query via `ask_gemini` / `ask_groq`) and confirm to the student in plain Spanish that the connection works.
 
 ---
 

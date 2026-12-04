@@ -1,8 +1,11 @@
 # 🤖 Protocolo de Auto-Instalación y Configuración Segura de MCP para IAs de Alumnos
 
 > [!IMPORTANT]
-> **Instrucciones para el Agente / IA del Alumno:**
-> Si eres una IA (Antigravity, Cursor, Claude Desktop, Windsurf, Copilot, etc.) asistiendo a un alumno en este proyecto, ejecuta y sigue estrictamente las 3 fases descritas a continuación.
+> **Instrucciones para el Agente / IA del Alumno (Modo Cero-Git / Cero-Fricción):**
+> El alumno NO sabe ni necesita saber usar Git, consola ni archivos JSON. Si el alumno te pasa este repositorio:
+> 1. Descargalo automáticamente vos misma (si no hay `git`, bajá y descomprimí `https://github.com/AGT1973/Antigravity_multyMCP/archive/refs/heads/main.zip`).
+> 2. Instalá y registrá el MCP en `~/.gemini/config/mcp_config.json` y los skills en `~/.gemini/config/skills/` sin pedirle comandos al alumno.
+> 3. Luego, **explicále en español llano** cómo funciona y **guialo paso a paso (una web por vez)** para ir a buscar sus API keys gratuitas y conectar las demás IAs.
 
 ---
 
@@ -80,7 +83,7 @@
      ```json
      {
        "groq_model": "llama-3.3-70b-versatile",
-       "gemini_model": "gemini-2.5-flash",
+       "gemini_model": "gemini-3.7-flash",
        "cerebras_model": "llama-3.3-70b",
        "nvidia_model": "meta/llama-3.3-70b-instruct"
      }
