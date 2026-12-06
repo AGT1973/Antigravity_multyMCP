@@ -1,51 +1,99 @@
 #!/usr/bin/env python3
 """
-MCP Colab Live Bridge v1.0
-===========================
-Servidor MCP para comunicarse en tiempo real con una GPU/TPU de Google Colab
-mediante un túnel Cloudflare o ngrok.
+MCP Colab Live Bridge v1.1 (Hardened Fail-Closed Auth)
+======================================================
+Servidor MCP para comunicarse con un runtime Colab autenticado mediante Bearer Token
+(obligatorio en COLAB_TUNNEL_TOKEN) y transporte HTTPS (o localhost para desarrollo local).
 """
 
+import hmac
+import os
+import sys
+from urllib.parse import urlparse
+
 import httpx
-from mcp.server.fastmcp import FastMCP
+try:
+    from mcp.server.mcpserver import MCPServer as FastMCP
+except ImportError:
+    from mcp.server.fastmcp import FastMCP
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 server = FastMCP("Antigravity-Colab-Live")
 
-# URL del túnel activo
-COLAB_TUNNEL_URL = "http://localhost:8000"
+COLAB_TUNNEL_URL = os.environ.get("COLAB_TUNNEL_URL", "http://127.0.0.1:8000").rstrip("/")
 TIMEOUT = 60.0
+
+
+def _validate_tunnel_url(url: str) -> str:
+    parsed = urlparse(url.strip())
+    is_local = parsed.hostname in ("127.0.0.1", "localhost", "::1")
+    if parsed.scheme != "https" and not (parsed.scheme == "http" and is_local):
+        raise ValueError("Fail-closed: remote Colab tunnels MUST use https:// (http:// allowed only for localhost)")
+    return url.rstrip("/")
+
+
+def _require_tunnel_token() -> str:
+    token = os.environ.get("COLAB_TUNNEL_TOKEN", "").strip()
+    if len(token) < 16:
+        raise PermissionError(
+            "Fail-closed: COLAB_TUNNEL_TOKEN env var is missing or too short (<16 chars); refusing unauthenticated tunnel call."
+        )
+    return token
+
+
+def verify_tunnel_request_token(provided_header: str, expected_token: str) -> bool:
+    """Helper simétrico para el servidor Colab receptor: comparación en tiempo constante."""
+    if not expected_token or not provided_header:
+        return False
+    prefix = "Bearer "
+    if not provided_header.startswith(prefix):
+        return False
+    supplied = provided_header[len(prefix):].strip()
+    return hmac.compare_digest(supplied.encode("utf-8"), expected_token.encode("utf-8"))
+
 
 @server.tool(name="set_tunnel")
 def colab_set_tunnel(url: str) -> str:
-    """Configura la URL pública del túnel Cloudflare o ngrok de Google Colab."""
+    """Configura la URL HTTPS del túnel autenticado (o http://localhost)."""
     global COLAB_TUNNEL_URL
-    COLAB_TUNNEL_URL = url.rstrip("/")
-    return f"✅ URL del túnel de Colab actualizada a: {COLAB_TUNNEL_URL}"
+    COLAB_TUNNEL_URL = _validate_tunnel_url(url)
+    return f"[OK] Colab tunnel URL set to: {COLAB_TUNNEL_URL}"
+
 
 @server.tool(name="ping_hw")
 async def colab_ping_hardware() -> str:
-    """Consulta la GPU/TPU activa y la memoria disponible en el runtime de Colab."""
+    """Consulta la GPU/TPU activa en Colab enviando Bearer token obligatorio."""
+    token = _require_tunnel_token()
+    url = _validate_tunnel_url(COLAB_TUNNEL_URL)
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         try:
-            resp = await client.get(f"{COLAB_TUNNEL_URL}/hardware")
+            resp = await client.get(
+                f"{url}/hardware",
+                headers={"Authorization": f"Bearer {token}"},
+            )
             resp.raise_for_status()
-            return f"🟢 Conexión con Colab Exitosa:\n{resp.text}"
+            return f"[OK] Colab hardware response:\n{resp.text}"
         except Exception as e:
-            return f"❌ No se pudo conectar con Colab en {COLAB_TUNNEL_URL}: {e}"
+            return f"[ERROR] Colab ping failed: {type(e).__name__}"
+
 
 @server.tool(name="eval_code")
 async def colab_eval_code(python_code: str) -> str:
-    """Ejecuta código de tensores / álgebra geométrica en la GPU/TPU de Colab en tiempo real."""
+    """Envía código a un endpoint Colab /eval protegido por Bearer token fail-closed."""
+    token = _require_tunnel_token()
+    url = _validate_tunnel_url(COLAB_TUNNEL_URL)
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         try:
             resp = await client.post(
-                f"{COLAB_TUNNEL_URL}/eval",
-                json={"code": python_code}
+                f"{url}/eval",
+                headers={"Authorization": f"Bearer {token}"},
+                json={"code": python_code},
             )
             resp.raise_for_status()
-            return f"📊 Resultado de Ejecución en Colab:\n{resp.json().get('output', '')}"
+            return f"[OK] Colab eval stdout:\n{resp.text}"
         except Exception as e:
-            return f"❌ Error de ejecución en Colab: {e}"
-
-if __name__ == "__main__":
-    server.run(transport="stdio")
+            return f"[ERROR] Colab eval failed: {type(e).__name__}"

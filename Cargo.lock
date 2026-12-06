@@ -582,7 +582,6 @@ dependencies = [
 name = "mcp_orchestrator"
 version = "0.1.0"
 dependencies = [
- "mcp_core",
  "serde_json",
  "tokio",
 ]

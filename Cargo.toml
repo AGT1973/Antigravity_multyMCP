@@ -1,4 +1,5 @@
 [workspace]
+resolver = "2"
 members = [
     "mcp_core",
     "mcp_orchestrator",

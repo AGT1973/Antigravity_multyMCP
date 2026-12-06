@@ -2,7 +2,14 @@ use crate::protocol::*;
 use crate::circuit_breaker::KeyMatrix;
 use crate::http_client::execute_openai_compatible;
 use std::io::{self, BufRead, Write};
-use serde_json::Value;
+
+fn parse_retry_after(err_msg: &str) -> Option<u64> {
+    err_msg
+        .split("Retry-After=")
+        .nth(1)
+        .and_then(|rest| rest.split_whitespace().next())
+        .and_then(|s| s.parse::<u64>().ok())
+}
 
 pub trait ProviderConfig {
     fn name(&self) -> &str;
@@ -72,6 +79,12 @@ pub async fn run_server<P: ProviderConfig>(provider: P) {
                     // Intentamos con la matriz de llaves (Retry/Circuit breaker loop)
                     for _ in 0..3 {
                         if !keys.is_available() {
+                            if let Some(eta) = keys.next_recovery_eta_secs() {
+                                call_result = serde_json::json!({
+                                    "isError": true,
+                                    "content": [{ "type": "text", "text": format!("All API keys exhausted; next cooldown ETA ~{}s.", eta) }]
+                                });
+                            }
                             break;
                         }
 
@@ -93,10 +106,12 @@ pub async fn run_server<P: ProviderConfig>(provider: P) {
                                 }
                                 Err(err) => {
                                     let err_msg = err.to_string();
+                                    eprintln!("[mcp_core] upstream error for {}: {}", provider.name(), err_msg);
                                     if err_msg.contains("429") {
-                                        keys.mark_failure(true); // Gira la llave!
+                                        keys.mark_rate_limited(&key, parse_retry_after(&err_msg));
+                                    } else if err_msg.contains("401") || err_msg.contains("403") {
+                                        keys.mark_auth_revoked(&key);
                                     } else {
-                                        keys.mark_failure(false); // Circuit break temporal
                                         call_result = serde_json::json!({
                                             "isError": true,
                                             "content": [{ "type": "text", "text": format!("API Error: {}", err_msg) }]

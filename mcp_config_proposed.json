@@ -1,35 +1,35 @@
 {
   "mcpServers": {
     "NvidiaNIM": {
-      "command": "D:/_______ia_local/Antigravity/Antigravity_multyMCP/target/release/mcp_nvidia.exe",
+      "command": "./target/release/mcp_nvidia",
       "args": []
     },
     "Groq": {
-      "command": "D:/_______ia_local/Antigravity/Antigravity_multyMCP/target/release/mcp_groq.exe",
+      "command": "./target/release/mcp_groq",
       "args": []
     },
     "OpenRouter": {
-      "command": "D:/_______ia_local/Antigravity/Antigravity_multyMCP/target/release/mcp_openrouter.exe",
+      "command": "./target/release/mcp_openrouter",
       "args": []
     },
     "MoonshotKimi": {
-      "command": "D:/_______ia_local/Antigravity/Antigravity_multyMCP/target/release/mcp_kimi.exe",
+      "command": "./target/release/mcp_kimi",
       "args": []
     },
     "Cerebras": {
-      "command": "D:/_______ia_local/Antigravity/Antigravity_multyMCP/target/release/mcp_cerebras.exe",
+      "command": "./target/release/mcp_cerebras",
       "args": []
     },
     "SambaNova": {
-      "command": "D:/_______ia_local/Antigravity/Antigravity_multyMCP/target/release/mcp_sambanova.exe",
+      "command": "./target/release/mcp_sambanova",
       "args": []
     },
     "HuggingFace": {
-      "command": "D:/_______ia_local/Antigravity/Antigravity_multyMCP/target/release/mcp_hf.exe",
+      "command": "./target/release/mcp_hf",
       "args": []
     },
     "Gemini": {
-      "command": "D:/_______ia_local/Antigravity/Antigravity_multyMCP/target/release/mcp_gemini.exe",
+      "command": "./target/release/mcp_gemini",
       "args": []
     }
   }
