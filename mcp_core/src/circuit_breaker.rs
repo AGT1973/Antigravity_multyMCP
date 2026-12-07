@@ -140,8 +140,8 @@ impl KeyMatrix {
                             ks.consumed_at = None;
                             ks.cooldown_until = None;
                         } else {
-                            let rem = until - current_time;
-                            ks.cooldown_until = Some(Instant::now() + Duration::from_secs(rem));
+                            let rem = (until - current_time).min(365 * 24 * 3600);
+                            ks.cooldown_until = Instant::now().checked_add(Duration::from_secs(rem));
                         }
                     }
                 }
@@ -216,12 +216,14 @@ impl KeyMatrix {
     pub fn mark_rate_limited(&mut self, failed_key: &str, retry_after_secs: Option<u64>) {
         let current_time = now_secs();
         let now_mono = Instant::now();
-        let wait_secs = retry_after_secs.unwrap_or(self.state.default_cooldown_seconds).max(1);
+        let wait_secs = retry_after_secs
+            .unwrap_or(self.state.default_cooldown_seconds)
+            .clamp(1, 365 * 24 * 3600);
         if let Some(target) = self.state.keys.iter_mut().find(|k| k.key == failed_key) {
             target.is_exhausted = true;
             target.consumed_at = Some(current_time);
             target.cooldown_seconds = wait_secs;
-            target.cooldown_until = Some(now_mono + Duration::from_secs(wait_secs));
+            target.cooldown_until = now_mono.checked_add(Duration::from_secs(wait_secs));
         }
         self.reorder_keys();
         self.save_state();
