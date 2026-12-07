@@ -24,7 +24,19 @@ pub async fn execute_openai_compatible(
     api_key: &str,
     prompt: &str,
 ) -> Result<String, Box<dyn Error>> {
-    let client = Client::builder().timeout(Duration::from_secs(60)).build()?;
+    let parsed_url = reqwest::Url::parse(url).map_err(|_| "Invalid target URL")?;
+    if parsed_url.scheme() != "https" {
+        return Err("Only HTTPS URLs are allowed".into());
+    }
+    let host = parsed_url
+        .host_str()
+        .ok_or("URL missing host")?
+        .to_ascii_lowercase();
+
+    let client = Client::builder()
+        .https_only(true)
+        .timeout(Duration::from_secs(60))
+        .build()?;
 
     let mut request_body = json!({
         "model": model,
@@ -33,8 +45,12 @@ pub async fn execute_openai_compatible(
         ]
     });
 
-    if !url.contains("anthropic") {
-        let temp = if url.contains("moonshot") { 1.0 } else { 0.0 };
+    let is_anthropic = host == "anthropic.com" || host.ends_with(".anthropic.com");
+    let is_moonshot = host == "moonshot.cn" || host.ends_with(".moonshot.cn")
+        || host == "moonshot.ai" || host.ends_with(".moonshot.ai");
+
+    if !is_anthropic {
+        let temp = if is_moonshot { 1.0 } else { 0.0 };
         request_body["temperature"] = json!(temp);
     }
 

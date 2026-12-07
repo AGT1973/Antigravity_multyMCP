@@ -5,9 +5,24 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 
+pub fn compute_key_id(key: &str) -> String {
+    let mut h1: u64 = 0xcbf29ce484222325;
+    let mut h2: u64 = 0xaf63bd4c8601b7df;
+    for &b in key.as_bytes() {
+        h1 ^= b as u64;
+        h1 = h1.wrapping_mul(0x100000001b3);
+        h2 ^= (b ^ 0x5a) as u64;
+        h2 = h2.wrapping_mul(0x100000001b3);
+    }
+    format!("{:016x}{:016x}", h1, h2)
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct KeyState {
+    #[serde(skip, default)]
     pub key: String,
+    #[serde(default)]
+    pub key_id: String,
     pub consumed_at: Option<u64>,
     pub cooldown_seconds: u64,
     pub is_exhausted: bool,
@@ -107,8 +122,16 @@ impl KeyMatrix {
         let current_time = now_secs();
         let mut keys_state = Vec::new();
         for k in raw_keys {
-            let existing = loaded_state.and_then(|s| s.keys.iter().find(|ks| ks.key == k).cloned());
+            let kid = compute_key_id(&k);
+            let existing = loaded_state.and_then(|s| {
+                s.keys
+                    .iter()
+                    .find(|ks| (!ks.key_id.is_empty() && ks.key_id == kid) || ks.key == k)
+                    .cloned()
+            });
             if let Some(mut ks) = existing {
+                ks.key = k;
+                ks.key_id = kid;
                 if ks.is_exhausted && !ks.is_revoked {
                     if let Some(consumed) = ks.consumed_at {
                         let until = consumed.saturating_add(ks.cooldown_seconds);
@@ -126,6 +149,7 @@ impl KeyMatrix {
             } else {
                 keys_state.push(KeyState {
                     key: k,
+                    key_id: kid,
                     consumed_at: None,
                     cooldown_seconds: default_cooldown,
                     is_exhausted: false,
@@ -251,8 +275,31 @@ impl KeyMatrix {
     }
 
     fn save_state(&self) {
+        use std::io::Write;
         if let Ok(serialized) = serde_json::to_string_pretty(&self.state) {
-            fs::write(&self.state_file_path, serialized).ok();
+            let tmp_path = std::path::PathBuf::from(format!(
+                "{}.{}.{}.tmp",
+                self.state_file_path.display(),
+                std::process::id(),
+                now_secs()
+            ));
+            if let Ok(mut file) = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&tmp_path)
+            {
+                let wrote = file.write_all(serialized.as_bytes()).is_ok()
+                    && file.flush().is_ok()
+                    && file.sync_all().is_ok();
+                drop(file);
+                if wrote {
+                    if fs::rename(&tmp_path, &self.state_file_path).is_err() {
+                        let _ = fs::remove_file(&tmp_path);
+                    }
+                } else {
+                    let _ = fs::remove_file(&tmp_path);
+                }
+            }
         }
     }
 }
@@ -293,6 +340,7 @@ mod tests {
                 keys: vec![
                     KeyState {
                         key: "key_alpha".to_string(),
+                        key_id: compute_key_id("key_alpha"),
                         consumed_at: None,
                         cooldown_seconds: 60,
                         is_exhausted: false,
@@ -301,6 +349,7 @@ mod tests {
                     },
                     KeyState {
                         key: "key_beta".to_string(),
+                        key_id: compute_key_id("key_beta"),
                         consumed_at: None,
                         cooldown_seconds: 60,
                         is_exhausted: false,
@@ -321,6 +370,22 @@ mod tests {
         assert!(!matrix.is_available());
         let eta = matrix.next_recovery_eta_secs();
         assert!(eta.is_some() && eta.unwrap() <= 12);
+
+        let persisted_json = fs::read_to_string(&matrix.state_file_path).expect("state file saved");
+        assert!(!persisted_json.contains("key_alpha"));
+        assert!(!persisted_json.contains("key_beta"));
+        assert!(persisted_json.contains(&compute_key_id("key_alpha")));
+        let loaded: ProviderMatrixState = serde_json::from_str(&persisted_json).expect("valid json");
+        let merged = KeyMatrix::merge_keys(
+            vec!["key_alpha".to_string(), "key_beta".to_string()],
+            Some(&loaded),
+            60,
+        );
+        assert!(merged[0].is_revoked);
+        assert_eq!(merged[0].key, "key_alpha");
+        assert!(merged[1].is_exhausted);
+        assert_eq!(merged[1].key, "key_beta");
+
         let _ = fs::remove_dir_all(&tmp);
     }
 }

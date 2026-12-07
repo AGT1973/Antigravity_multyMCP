@@ -136,9 +136,12 @@ pub async fn run_server<P: ProviderConfig>(provider: P) {
                 },
             };
 
-            let out_str = serde_json::to_string(&res).unwrap();
-            println!("{}", out_str);
-            stdout.flush().unwrap();
+            if let Ok(out_str) = serde_json::to_string(&res) {
+                println!("{}", out_str);
+                let _ = stdout.flush();
+            } else {
+                eprintln!("[mcp_core] failed to serialize JSON-RPC response");
+            }
         }
         buffer.clear();
     }
